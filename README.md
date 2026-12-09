@@ -2,8 +2,8 @@
 
 확산모델의 수학적 원리 (Fall 2026) · Interactive Visualization Project · 강명신
 
-- **웹사이트**: https://GITHUB_ID.github.io/cfg-sampling-viz/
-- **소스 코드**: https://github.com/GITHUB_ID/cfg-sampling-viz
+- **웹사이트**: https://audtls225.github.io/cfg-sampling-viz/
+- **소스 코드**: https://github.com/audtls225/cfg-sampling-viz
 
 > 웹사이트는 단일 HTML 파일(`index.html`)이며, 별도 설치나 로그인 없이 브라우저에서 바로 열립니다. 수식 렌더링(KaTeX)과 글꼴만 CDN에서 불러옵니다.
 
