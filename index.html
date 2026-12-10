@@ -89,6 +89,8 @@ figcaption{font-size:14.5px;color:var(--mute);line-height:1.6;margin-top:10px}
 .fig.sq{aspect-ratio:1/1;min-height:0}
 .fig.h220{min-height:220px}
 .fig.h340{min-height:340px}
+.fig.h600{min-height:600px}
+.tog{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:0 0 6px}.tog label{display:flex;align-items:center;gap:6px;min-height:32px;cursor:pointer}.tog i{display:inline-block;width:20px;height:0;border-top:2.5px solid;margin-right:2px}.tog i.d{border-top-style:dashed}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--ink);margin:0 0 6px}
 .legend i{display:inline-block;width:20px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
 .legend i.d{border-top-style:dashed}
@@ -198,11 +200,11 @@ $$\begin{aligned}\text{PF-ODE: }&\ \frac{dx}{dt} = f(t)\,x-\tfrac12 g(t)^2\,s_w,
 <p>Reverse SDE 한 단계를 drift와 noise까지 함께 적고, drift를 절반씩 나눠 보겠습니다.</p>
 $$\begin{aligned}dx &= \big[f\,x-g^2 s_w\big]dt + g\,d\bar W\\ &= \underbrace{\big(f\,x-\tfrac12 g^2 s_w\big)dt}_{\text{DDIM-CFG (guided PF-ODE)}}\\ &\quad+ \underbrace{\Big(-\tfrac12 g^2 s_w\,dt + g\,d\bar W\Big)}_{\text{Langevin}} .\end{aligned}$$
 <p>첫째 항은 Part I의 guided PF-ODE, 즉 DDIM-CFG 그 자체입니다. 둘째 항은 tilt $\tilde{p}^{(w)}_t$에 대한 Langevin 한 스텝과 같습니다. 이는 다음과 같이 확인할 수 있습니다.<br><br>
-  생성은 $t$가 줄어드는 방향이라 $dt=-|dt|\lt0$이고, Brownian 증분은 $d\bar W=\sqrt{|dt|}\,\xi$($\xi\sim\mathcal N(0,I)$)로 쓸 수 있습니다. 이를 대입하고 보폭을 $\eta=\tfrac12g^2|dt|$로 두면</p>
-$$\begin{aligned}-\tfrac12 g^2 s_w\,dt + g\,d\bar W &= \tfrac12 g^2|dt|\,s_w + g\sqrt{|dt|}\,\xi\\ &= \eta\,s_w + \sqrt{2\eta}\,\xi.\end{aligned}$$
+  생성은 $t$가 줄어드는 방향이라 $dt=-|dt|\lt0$이고, Brownian 증분은 $d\bar W=\sqrt{|dt|}\,\xi$($\xi\sim\mathcal N(0,I)$)로 쓸 수 있습니다. 이를 대입하고 보폭을 $\delta=\tfrac12g^2|dt|$로 두면</p>
+$$\begin{aligned}-\tfrac12 g^2 s_w\,dt + g\,d\bar W &= \tfrac12 g^2|dt|\,s_w + g\sqrt{|dt|}\,\xi\\ &= \delta\,s_w + \sqrt{2\delta}\,\xi.\end{aligned}$$
 <p>$s_w=\nabla_x\log\tilde p^{(w)}_t$이므로 둘째 항은 다음 Langevin 갱신과 같습니다.</p>
-$$x\ \leftarrow\ x+\eta\,\nabla_x\log\tilde p^{(w)}_t(x)+\sqrt{2\eta}\,\xi .$$
-<p>drift 항 $\eta\,s_w$는 tilt의 밀도가 높은 쪽으로 밀고, noise $g\,d\bar W$의 분산 $g^2|dt|=2\eta$가 그만큼 퍼뜨립니다. drift와 noise에 같은 $\eta$가 들어가므로, 이 단계를 반복하면 정상분포가 tilt $\tilde p^{(w)}_t$ 자체가 됩니다. 그러므로</p>
+$$x\ \leftarrow\ x+\delta\,\nabla_x\log\tilde p^{(w)}_t(x)+\sqrt{2\delta}\,\xi .$$
+<p>drift 항 $\delta\,s_w$는 tilt의 밀도가 높은 쪽으로 밀고, noise $g\,d\bar W$의 분산 $g^2|dt|=2\delta$가 그만큼 퍼뜨립니다. drift와 noise에 같은 $\delta$가 들어가므로, 이 단계를 반복하면 정상분포가 tilt $\tilde p^{(w)}_t$ 자체가 됩니다. 그러므로</p>
 <p style="text-align:center"><b>DDPM-CFG 한 스텝</b> = <b>DDIM-CFG 한 스텝</b> + <b>tilt $\tilde p^{(w)}_t$에 대한 Langevin 한 스텝</b></p>
 <p>입니다. 이 분해에서 두 가지가 바로 읽힙니다.</p>
 <ul>
@@ -227,7 +229,7 @@ $$x\ \leftarrow\ x+\eta\,\nabla_x\log\tilde p^{(w)}_t(x)+\sqrt{2\eta}\,\xi .$$
       <div>
         <h4 style="margin:4px 0 8px;font-size:16px" id="p-th">영역별 확률질량</h4>
         <div class="scroll"><table class="t" id="p-tab"></table></div>
-        <p class="note" style="margin-top:12px">매 단계 DDIM-CFG(Heun)로 한 스텝 간 뒤, 보폭 $\eta=\tfrac12g^2|\Delta t|$(위젯의 $\alpha_t=1,\ \sigma_t=t$에서는 $t\,|\Delta t|$)의 Langevin 단계를 tilt $\tilde p^{(w)}_t$에 대해 $K$번 밟습니다. $K=0$은 DDIM-CFG이고, $K=1$은 이론상 DDPM-CFG와 같은 과정이므로 두 결과가 몬테카를로 오차 안에서 겹쳐야 합니다.</p>
+        <p class="note" style="margin-top:12px">매 단계 DDIM-CFG(Heun)로 한 스텝 간 뒤, 보폭 $\delta=\tfrac12g^2|\Delta t|$(위젯의 $\alpha_t=1,\ \sigma_t=t$에서는 $t\,|\Delta t|$)의 Langevin 단계를 tilt $\tilde p^{(w)}_t$에 대해 $K$번 밟습니다. $K=0$은 DDIM-CFG이고, $K=1$은 이론상 DDPM-CFG와 같은 과정이므로 두 결과가 몬테카를로 오차 안에서 겹쳐야 합니다.</p>
       </div>
     </div>
   </div>
@@ -236,6 +238,28 @@ $$x\ \leftarrow\ x+\eta\,\nabla_x\log\tilde p^{(w)}_t(x)+\sqrt{2\eta}\,\xi .$$
 
 <div class="col">
 <p>모드 사이의 배분이 특히 corrector에 민감한 이유가 여기 있습니다. 어느 모드로 갈지는 모드들이 아직 겹쳐 보이는 높은 노이즈 구간에서 정해지고, 노이즈가 낮아지면 질량이 모드 사이를 건너갈 수 없습니다. SDE는 그 구간에서 매 단계 tilt 쪽으로 섞어 주며 배분을 일부 되돌리지만, ODE는 높은 노이즈에서 생긴 편향을 끝까지 가져갑니다.</p>
+<p>아래 그림은 이 과정을 경로로 보여 줍니다. 세 sampler가 <b>같은 초기 노이즈</b>에서 출발해 아래(노이즈)에서 위(clean)로 올라가고, 맨 위에는 위 그림과 같은 최종 분포가 그려집니다.</p>
+</div>
+
+<div class="wide"><figure>
+  <div class="panel">
+    <div class="ctrl">
+      <label><span>guidance $w$</span><input type="range" id="q-w" min="1" max="6" step="0.1" value="3"><output id="q-wo">3.0</output></label>
+      <label><span>corrector 횟수 $K$</span><input type="range" id="q-k" min="0" max="16" step="1" value="4"><output id="q-ko">4</output></label>
+      <span class="busy" id="q-busy"></span>
+    </div>
+    <div class="tog">
+      <span><i class="d" style="border-color:var(--ink)"></i>tilt $\tilde p^{(w)}_0$</span>
+      <label><input type="checkbox" id="q-o" checked><i style="border-color:var(--blue)"></i>DDIM-CFG</label>
+      <label><input type="checkbox" id="q-s" checked><i style="border-color:var(--red)"></i>DDPM-CFG</label>
+      <label><input type="checkbox" id="q-c"><i style="border-color:var(--grn)"></i>DDIM + corrector $K$회</label>
+    </div>
+    <div class="fig h600"><canvas id="q-path"></canvas></div>
+  </div>
+  <figcaption>Part II와 같은 mixture, 목표 클래스 B. 세 sampler는 $\tilde p^{(w)}_T$에서 뽑은 같은 입자 2,000개로 출발하고, 그중 40개의 경로를 그립니다. 세로축은 노이즈 수준 $\sigma_t$(로그 눈금), 가로축은 $x_t/\sqrt{1+\sigma_t^2}$입니다. 위젯의 VE 과정을 같은 과정의 VP 좌표로 옮긴 것으로, 노이즈 쪽에서도 화면 안에 들어오게 하기 위한 표시용 변환입니다.</figcaption>
+</figure></div>
+
+<div class="col">
 <h3>세 분포의 관계</h3>
 <div class="scroll"><table class="t" style="white-space:normal">
 <thead><tr><th style="text-align:left">sampler</th><th style="text-align:left">한 단계의 구성</th><th style="text-align:left">도착하는 곳</th></tr></thead>
@@ -246,6 +270,10 @@ $$x\ \leftarrow\ x+\eta\,\nabla_x\log\tilde p^{(w)}_t(x)+\sqrt{2\eta}\,\xi .$$
 <tr><td style="text-align:left">목표 tilt $\tilde p^{(w)}$</td><td style="text-align:left;white-space:normal">매 시각 guided score가 가리키는 분포</td><td style="text-align:left;white-space:normal">corrector를 충분히 돌려야 도착</td></tr>
 </tbody></table></div>
 
+<h3>Langevin 항은 언제 분포를 바꾸는가</h3>
+<p>Reverse SDE를 PF-ODE와 Langevin 항으로 나누는 것은 guidance가 없어도 가능합니다. 분포 $p$의 Fokker-Planck 방정식으로 쓰면(생성 방향 시간 $t$, ODE 속도 $v$)</p>
+$$\partial_t p \;=\; -\nabla\!\cdot(p\,v) \;+\; \tfrac12 g^2\,\nabla\!\cdot\!\Big(p\,\nabla\log\frac{p}{\tilde p^{(w)}_t}\Big)$$
+<p>이고, 둘째 항은 $p$를 tilt 쪽으로 당겨 $\mathrm{KL}(p\,\|\,\tilde p^{(w)}_t)$를 줄입니다. Fokker-Planck 조건이 성립하면($w\in\{0,1\}$ 등) PF-ODE만으로 $p=\tilde p_t$가 유지되므로 이 항은 분포 수준에서 0이고, ODE와 SDE는 같은 분포에 도착합니다. 이때 corrector는 오차를 줄이는 보조 장치일 뿐입니다(NCSN, predictor-corrector 샘플러). CFG에서는 조건이 깨져 $p$가 tilt에서 벗어나므로 이 항이 0이 아니게 되고, 그만큼 ODE와 SDE의 결과가 갈립니다.</p>
 <blockquote><p>DDPM-CFG는 DDIM-CFG에 목표 tilt를 향한 Langevin corrector를 더한 것이다. ODE에는 이 corrector가 없어서 치우침이 그대로 남는다.</p></blockquote>
 </div>
 </section>
@@ -435,14 +463,72 @@ function pDraw(){if(!P4.ode)return;const xr=P4.M.xr,isM=P4.ex==='m';const H=[P4.
     $('#p-tab').innerHTML=`<thead><tr><th></th><th>A</th><th>B₁</th><th>B₂</th></tr></thead><tbody>${rows.map(([n,c,s])=>`<tr><td style="color:${c}">${n}</td>${s.map(v=>`<td>${pct(v)}</td>`).join('')}</tr>`).join('')}</tbody>`}}
 const pRun=deb(()=>{$('#p-busy').textContent='계산 중…';setTimeout(pCompute,20)},180);
 ['#p-w','#p-k'].forEach(id=>$(id).addEventListener('input',()=>{$('#p-wo').textContent=(+$('#p-w').value).toFixed(1);$('#p-ko').textContent=$('#p-k').value;pRun()}));
+/* ---------- Part III: paths from noise to clean ---------- */
+const P5={};
+function qCompute(){const w=+$('#q-w').value,K=+$('#q-k').value;$('#q-wo').textContent=w.toFixed(1);$('#q-ko').textContent=K;
+  const M=mModel(1),NP=2000,S=240,NTR=40,T=12,t0=.01,ts=logGrid(T,t0,S);
+  const x0=M.start(T,w,NP,RNG(23));const idx=[];for(let i=0;i<NTR;i++)idx.push(Math.floor((i+.5)*NP/NTR));
+  const out={};
+  for(const mode of ['ode','sde','pcg']){const r=RNG(31+mode.length),x=Float64Array.from(x0);const tr=idx.map(()=>new Float32Array(S+1));
+    const rec=i=>{const a=1/Math.sqrt(1+ts[i]*ts[i]);idx.forEach((j,n)=>tr[n][i]=x[j]*a)};rec(0);
+    for(let i=0;i<S;i++){const t=ts[i],tn=ts[i+1],dt=t-tn,q=Math.sqrt(2*t*dt),dd=t*dt,sd=Math.sqrt(2*dd);
+      for(let j=0;j<NP;j++){let y=x[j];
+        if(mode==='sde'){y=y+2*t*M.score(y,t,w)*dt+q*N01(r)}
+        else{const k1=t*M.score(y,t,w);const ye=y+dt*k1;y=y+dt*(k1+tn*M.score(ye,tn,w))/2;if(mode==='pcg')for(let z=0;z<K;z++)y=y+dd*M.score(y,tn,w)+sd*N01(r)}
+        x[j]=y}
+      rec(i+1)}
+    out[mode]={x,tr}}
+  Object.assign(P5,{w,K,ts,T,t0,out,gw:M.tilt(.01,w,-4.5,4.5)});$('#q-busy').textContent='';qDraw()}
+function qDraw(){if(!P5.out)return;const cv=$('#q-path');const {x,W,H}=C2D(cv);
+  const P={l:52,r:14,t:10,b:30},pw=W-P.l-P.r,xr=[-4.5,4.5];const X=v=>P.l+pw*(v-xr[0])/(xr[1]-xr[0]);
+  const hb=Math.round(Math.min(170,H*.3)),yb0=P.t,yb1=P.t+hb,yA=yb1+14,yB=H-P.b;
+  const lT=Math.log(P5.T),l0=Math.log(P5.t0),Yt=t=>yA+(yB-yA)*(Math.log(t)-l0)/(lT-l0);
+  const on={ode:$('#q-o').checked,sde:$('#q-s').checked,pcg:$('#q-c').checked},col={ode:PAL.blue,sde:PAL.red,pcg:PAL.grn};
+  x.font=FONT;x.lineWidth=1;
+  /* y axis: noise level */
+  x.strokeStyle=PAL.rule;x.fillStyle=PAL.mute;x.textAlign='right';
+  for(const t of [10,3,1,.3,.1,.03]){const py=Yt(t);x.beginPath();x.moveTo(P.l,py);x.lineTo(P.l+pw,py);x.stroke();x.fillText(String(t),P.l-7,py+4)}
+  x.save();x.translate(14,(yA+yB)/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillText('노이즈 수준 σₜ',0,0);x.restore();
+  x.textAlign='left';x.fillStyle=PAL.mute;x.fillText('아래 noise → 위 clean',P.l+4,yB-8);
+  /* x axis */
+  x.strokeStyle=PAL.mute;x.beginPath();x.moveTo(P.l,yB);x.lineTo(P.l+pw,yB);x.stroke();
+  for(let v=-4;v<=4;v++){const px=X(v);x.beginPath();x.moveTo(px,yB);x.lineTo(px,yB+4);x.stroke();if(W>=520||v%2===0){x.textAlign='center';x.fillStyle=PAL.mute;x.fillText(String(v),px,yB+18)}}
+  /* paths */
+  x.save();x.beginPath();x.rect(P.l,yA-2,pw,yB-yA+4);x.clip();x.lineWidth=1.1;
+  for(const m of ['ode','sde','pcg']){if(!on[m])continue;x.strokeStyle=col[m];x.globalAlpha=m==='ode'?.5:.3;
+    for(const tr of P5.out[m].tr){x.beginPath();for(let i=0;i<tr.length;i++){const px=X(tr[i]),py=Yt(P5.ts[i]);i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}}
+  x.globalAlpha=1;
+  for(const m of ['ode','sde','pcg']){if(!on[m])continue;x.fillStyle=col[m];for(const tr of P5.out[m].tr){x.beginPath();x.arc(X(tr[tr.length-1]),yA,2,0,7);x.fill()}}
+  x.fillStyle=PAL.ink;for(const tr of P5.out.ode.tr){x.beginPath();x.arc(X(tr[0]),yB,1.8,0,7);x.fill()}
+  x.restore();
+  /* top band: final distributions (same as the figure above) */
+  const Hs={};for(const m of ['ode','sde','pcg'])Hs[m]=hist(P5.out[m].x,xr[0],xr[1],90);
+  let ym=0;for(const v of P5.gw.p)ym=Math.max(ym,v);for(const m of ['sde','pcg'])if(on[m])for(const v of Hs[m].d)ym=Math.max(ym,v);ym*=1.12;
+  const Yb=v=>yb1-(yb1-yb0-16)*v/ym;
+  x.strokeStyle=PAL.mute;x.beginPath();x.moveTo(P.l,yb1);x.lineTo(P.l+pw,yb1);x.stroke();
+  x.save();x.beginPath();x.rect(P.l,yb0,pw,hb);x.clip();
+  x.strokeStyle=PAL.rule;x.setLineDash([3,3]);x.lineWidth=1.5;for(const v of REG){x.beginPath();x.moveTo(X(v),yb0);x.lineTo(X(v),yb1);x.stroke()}x.setLineDash([]);
+  for(const m of ['sde','pcg','ode']){if(!on[m])continue;const {e,d}=Hs[m];x.strokeStyle=col[m];x.lineWidth=m==='pcg'?2:1.8;x.beginPath();x.moveTo(X(e[0]),Yb(0));for(let i=0;i<d.length;i++){x.lineTo(X(e[i]),Yb(d[i]));x.lineTo(X(e[i+1]),Yb(d[i]))}x.lineTo(X(e[e.length-1]),Yb(0));x.globalAlpha=.08;x.fillStyle=col[m];x.fill();x.globalAlpha=1;x.stroke()}
+  x.strokeStyle=PAL.ink;x.lineWidth=2;x.setLineDash([6,4]);x.beginPath();P5.gw.xs.forEach((v,i)=>{const px=X(v),py=Yb(P5.gw.p[i]);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.setLineDash([]);
+  x.font='600 14px Inter,"Noto Sans KR",sans-serif';x.fillStyle=PAL.mute;x.textAlign='center';[['A',-2.2],['B₁',.4],['B₂',2.5]].forEach(([s,v])=>x.fillText(s,X(v),yb0+14));
+  x.restore();
+  let om=0;if(on.ode)for(const v of Hs.ode.d)om=Math.max(om,v);
+  x.font=FONT;x.textAlign='left';
+  const sh=[['tilt',PAL.ink,sharesG(P5.gw)[1]]].concat(['ode','sde','pcg'].filter(m=>on[m]).map(m=>[{ode:'DDIM',sde:'DDPM',pcg:'K='+P5.K}[m],col[m],sharesS(P5.out[m].x)[1]]));
+  x.textAlign='left';let ty=yb0+34;x.fillStyle=PAL.mute;x.fillText('B₁ 비율',P.l+4,ty);sh.forEach(([n,c,v])=>{ty+=17;x.fillStyle=c;x.fillText(n+' '+pct(v),P.l+4,ty)});
+  if(om>ym){ty+=19;x.fillStyle=PAL.blue;x.fillText('↑ DDIM 최고점 잘림',P.l+4,ty)}
+  x.textAlign='right';x.fillStyle=PAL.mute;x.save();x.translate(14,(yb0+yb1)/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillText('최종 분포',0,0);x.restore()}
+const qRun=deb(()=>{$('#q-busy').textContent='계산 중…';setTimeout(qCompute,20)},180);
+['#q-w','#q-k'].forEach(id=>$(id).addEventListener('input',()=>{$('#q-wo').textContent=(+$('#q-w').value).toFixed(1);$('#q-ko').textContent=$('#q-k').value;qRun()}));
+['#q-o','#q-s','#q-c'].forEach(id=>$(id).addEventListener('change',qDraw));
 /* ---------- boot ---------- */
-function drawAll(){cfDraw();mDraw();pDraw()}
-const ro=new ResizeObserver(deb(drawAll,60));['#cf','#m-pdf','#m-cur','#p-pdf'].forEach(s=>ro.observe($(s).parentNode));
+function drawAll(){cfDraw();mDraw();pDraw();qDraw()}
+const ro=new ResizeObserver(deb(drawAll,60));['#cf','#m-pdf','#m-cur','#p-pdf','#q-path'].forEach(s=>ro.observe($(s).parentNode));
 const retheme=()=>{readPal();drawAll()};
 new MutationObserver(retheme).observe(D.documentElement,{attributes:true,attributeFilter:['data-theme']});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme)}catch(e){}
 try{renderMathInElement(D.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}
-const queue=[cfDraw,mCompute,pCompute];
+const queue=[cfDraw,mCompute,pCompute,qCompute];
 let qi=0;const next=()=>{if(qi<queue.length){try{queue[qi++]()}catch(e){console.error(e)}setTimeout(next,10)}};next();
 }
 </script>
