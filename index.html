@@ -198,11 +198,11 @@ $$\begin{aligned}\text{PF-ODE: }&\ \frac{dx}{dt} = f(t)\,x-\tfrac12 g(t)^2\,s_w,
 <p>Reverse SDE 한 단계를 drift와 noise까지 함께 적고, drift를 절반씩 나눠 보겠습니다.</p>
 $$\begin{aligned}dx &= \big[f\,x-g^2 s_w\big]dt + g\,d\bar W\\ &= \underbrace{\big(f\,x-\tfrac12 g^2 s_w\big)dt}_{\text{DDIM-CFG (guided PF-ODE)}}\\ &\quad+ \underbrace{\Big(-\tfrac12 g^2 s_w\,dt + g\,d\bar W\Big)}_{\text{Langevin}} .\end{aligned}$$
 <p>첫째 항은 Part I의 guided PF-ODE, 즉 DDIM-CFG 그 자체입니다. 둘째 항은 tilt $\tilde{p}^{(w)}_t$에 대한 Langevin 한 스텝과 같습니다. 이는 다음과 같이 확인할 수 있습니다.<br><br>
-  생성은 $t$가 줄어드는 방향이라 $dt=-|dt|\lt0$이고, Brownian 증분은 $d\bar W=\sqrt{|dt|}\,\xi$($\xi\sim\mathcal N(0,I)$)로 쓸 수 있습니다. 이를 대입하고 보폭을 $\delta=\tfrac12g^2|dt|$로 두면</p>
-$$\begin{aligned}-\tfrac12 g^2 s_w\,dt + g\,d\bar W &= \tfrac12 g^2|dt|\,s_w + g\sqrt{|dt|}\,\xi\\ &= \delta\,s_w + \sqrt{2\delta}\,\xi.\end{aligned}$$
+  생성은 $t$가 줄어드는 방향이라 $dt=-|dt|\lt0$이고, Brownian 증분은 $d\bar W=\sqrt{|dt|}\,\xi$($\xi\sim\mathcal N(0,I)$)로 쓸 수 있습니다. 이를 대입하고 보폭을 $\eta=\tfrac12g^2|dt|$로 두면</p>
+$$\begin{aligned}-\tfrac12 g^2 s_w\,dt + g\,d\bar W &= \tfrac12 g^2|dt|\,s_w + g\sqrt{|dt|}\,\xi\\ &= \eta\,s_w + \sqrt{2\eta}\,\xi.\end{aligned}$$
 <p>$s_w=\nabla_x\log\tilde p^{(w)}_t$이므로 둘째 항은 다음 Langevin 갱신과 같습니다.</p>
-$$x\ \leftarrow\ x+\delta\,\nabla_x\log\tilde p^{(w)}_t(x)+\sqrt{2\delta}\,\xi .$$
-<p>drift 항 $\delta\,s_w$는 tilt의 밀도가 높은 쪽으로 밀고, noise $g\,d\bar W$의 분산 $g^2|dt|=2\delta$가 그만큼 퍼뜨립니다. drift와 noise에 같은 $\delta$가 들어가므로, 이 단계를 반복하면 정상분포가 tilt $\tilde p^{(w)}_t$ 자체가 됩니다. 그러므로</p>
+$$x\ \leftarrow\ x+\eta\,\nabla_x\log\tilde p^{(w)}_t(x)+\sqrt{2\eta}\,\xi .$$
+<p>drift 항 $\eta\,s_w$는 tilt의 밀도가 높은 쪽으로 밀고, noise $g\,d\bar W$의 분산 $g^2|dt|=2\eta$가 그만큼 퍼뜨립니다. drift와 noise에 같은 $\eta$가 들어가므로, 이 단계를 반복하면 정상분포가 tilt $\tilde p^{(w)}_t$ 자체가 됩니다. 그러므로</p>
 <p style="text-align:center"><b>DDPM-CFG 한 스텝</b> = <b>DDIM-CFG 한 스텝</b> + <b>tilt $\tilde p^{(w)}_t$에 대한 Langevin 한 스텝</b></p>
 <p>입니다. 이 분해에서 두 가지가 바로 읽힙니다.</p>
 <ul>
@@ -227,7 +227,7 @@ $$x\ \leftarrow\ x+\delta\,\nabla_x\log\tilde p^{(w)}_t(x)+\sqrt{2\delta}\,\xi .
       <div>
         <h4 style="margin:4px 0 8px;font-size:16px" id="p-th">영역별 확률질량</h4>
         <div class="scroll"><table class="t" id="p-tab"></table></div>
-        <p class="note" style="margin-top:12px">매 단계 DDIM-CFG(Heun)로 한 스텝 간 뒤, 보폭 $\delta=\tfrac12g^2|\Delta t|$(위젯의 $\alpha_t=1,\ \sigma_t=t$에서는 $t\,|\Delta t|$)의 Langevin 단계를 tilt $\tilde p^{(w)}_t$에 대해 $K$번 밟습니다. $K=0$은 DDIM-CFG이고, $K=1$은 이론상 DDPM-CFG와 같은 과정이므로 두 결과가 몬테카를로 오차 안에서 겹쳐야 합니다.</p>
+        <p class="note" style="margin-top:12px">매 단계 DDIM-CFG(Heun)로 한 스텝 간 뒤, 보폭 $\eta=\tfrac12g^2|\Delta t|$(위젯의 $\alpha_t=1,\ \sigma_t=t$에서는 $t\,|\Delta t|$)의 Langevin 단계를 tilt $\tilde p^{(w)}_t$에 대해 $K$번 밟습니다. $K=0$은 DDIM-CFG이고, $K=1$은 이론상 DDPM-CFG와 같은 과정이므로 두 결과가 몬테카를로 오차 안에서 겹쳐야 합니다.</p>
       </div>
     </div>
   </div>
