@@ -270,10 +270,6 @@ $$x\ \leftarrow\ x+\delta\,\nabla_x\log\tilde p^{(w)}_t(x)+\sqrt{2\delta}\,\xi .
 <tr><td style="text-align:left">목표 tilt $\tilde p^{(w)}$</td><td style="text-align:left;white-space:normal">매 시각 guided score가 가리키는 분포</td><td style="text-align:left;white-space:normal">corrector를 충분히 돌려야 도착</td></tr>
 </tbody></table></div>
 
-<h3>Langevin 항은 언제 분포를 바꾸는가</h3>
-<p>Reverse SDE를 PF-ODE와 Langevin 항으로 나누는 것은 guidance가 없어도 가능합니다. 분포 $p$의 Fokker-Planck 방정식으로 쓰면(생성 방향 시간 $t$, ODE 속도 $v$)</p>
-$$\partial_t p \;=\; -\nabla\!\cdot(p\,v) \;+\; \tfrac12 g^2\,\nabla\!\cdot\!\Big(p\,\nabla\log\frac{p}{\tilde p^{(w)}_t}\Big)$$
-<p>이고, 둘째 항은 $p$를 tilt 쪽으로 당겨 $\mathrm{KL}(p\,\|\,\tilde p^{(w)}_t)$를 줄입니다. Fokker-Planck 조건이 성립하면($w\in\{0,1\}$ 등) PF-ODE만으로 $p=\tilde p_t$가 유지되므로 이 항은 분포 수준에서 0이고, ODE와 SDE는 같은 분포에 도착합니다. 이때 corrector는 오차를 줄이는 보조 장치일 뿐입니다(NCSN, predictor-corrector 샘플러). CFG에서는 조건이 깨져 $p$가 tilt에서 벗어나므로 이 항이 0이 아니게 되고, 그만큼 ODE와 SDE의 결과가 갈립니다.</p>
 <blockquote><p>DDPM-CFG는 DDIM-CFG에 목표 tilt를 향한 Langevin corrector를 더한 것이다. ODE에는 이 corrector가 없어서 치우침이 그대로 남는다.</p></blockquote>
 </div>
 </section>
